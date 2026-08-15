@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Talon: {{ ticket.ticket_code }} — MedQueue Jonli Kuzatish{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- BREADCRUMB -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard:landing' %}" class="text-decoration-none">Bosh sahifa</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'appointments:history' %}" class="text-decoration-none">Navbatlar</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ ticket.ticket_code }}</li>
+    </ol>
+  </nav>
+
+  <!-- CALLING ALERT BANNER (Revealed when called) -->
+  <div id="callingTurnAlert" class="turn-alert-banner mb-4 shadow-lg {% if not is_my_turn %}d-none{% endif %}">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="bg-white text-success rounded-circle p-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 60px; height: 60px;">
+          <i class="bi bi-bell-fill fs-2"></i>
+        </div>
+        <div>
+          <h3 class="fw-bold mb-0 text-white">SIZNING NAVBATINGIZ KELDI!</h3>
+          <p class="mb-0 text-white-50 fs-6">Iltimos, zudlik bilan <b class="text-white">{{ doctor.room_number }}</b> ga kiring.</p>
+        </div>
+      </div>
+      <div>
+        <span class="badge bg-warning text-dark fs-5 px-4 py-2 rounded-pill shadow-sm">
+          <i class="bi bi-door-open-fill me-1"></i> Xona: {{ doctor.room_number }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- LEFT: Flagship Live Ticket & Status Screen -->
+    <div class="col-lg-7">
+      <div class="mq-live-queue-card p-4 p-md-5">
+        
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <span class="text-white-50 small text-uppercase fw-semibold tracking-wider">RAQAMLI TALON</span>
+            <h4 class="text-white mb-0 fw-bold">{{ clinic.name }}</h4>
+          </div>
+          <div id="ticketStatusBadge" class="pulse-badge">
+            <span class="pulse-dot"></span> {{ ticket.get_status_display }}
+          </div>
+        </div>
+
+        <!-- Central Huge Queue Ticket Display -->
+        <div class="text-center my-4 py-4 bg-dark bg-opacity-60 rounded-4 border border-white border-opacity-10 position-relative">
+          <div class="text-white-50 small text-uppercase letter-spacing-1 mb-1">Sizning Navbat Raqamingiz</div>
+          <div class="queue-code-display">{{ ticket.ticket_code }}</div>
+          <div class="mt-2 text-info fw-semibold">
+            <i class="bi bi-person-fill me-1"></i> Bemor: {{ ticket.appointment.patient.display_name }}
+          </div>
+        </div>
+
+        <!-- 3 -> 2 -> 1 -> YOUR TURN Step Indicator -->
+        <div class="my-4">
+          <div class="d-flex justify-content-between text-white-50 small mb-2">
+            <span>Navbat oqimi</span>
+            <span>Qabulxona</span>
+          </div>
+          <div class="queue-steps-wrapper">
+            <div id="stepNode3" class="queue-step-item {% if people_ahead >= 3 %}active{% elif people_ahead < 3 %}completed{% endif %}">3</div>
+            <div id="stepNode2" class="queue-step-item {% if people_ahead == 2 %}active{% elif people_ahead < 2 %}completed{% endif %}">2</div>
+            <div id="stepNode1" class="queue-step-item {% if people_ahead == 1 %}active{% elif people_ahead < 1 %}completed{% endif %}">1</div>
+            <div id="stepNode0" class="queue-step-item {% if is_my_turn %}calling{% endif %}"><i class="bi bi-door-open"></i></div>
+          </div>
+          <div class="d-flex justify-content-between text-white-50" style="font-size: 0.75rem;">
+            <span>3+ kishi</span>
+            <span>2 kishi</span>
+            <span>1 kishi</span>
+            <span class="text-warning fw-bold">Sizning qabulingiz</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Counter Indicators (Ahead / Wait Time) -->
+        <div class="row g-3 my-2 text-center">
+          <div class="col-6">
+            <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10">
+              <div class="text-white-50 small mb-1">Sizdan oldin:</div>
+              <div id="peopleAheadCount" class="queue-ahead-counter">{{ people_ahead }} kishi</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10">
+              <div class="text-white-50 small mb-1">Taxminiy kutish:</div>
+              <div id="estWaitMinutes" class="wait-time-counter">~{{ est_wait }} min</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Sync Status & Sound Test -->
+        <div class="mt-4 pt-3 border-top border-white border-opacity-10 d-flex justify-content-between align-items-center text-white-50 small">
+          <div class="d-flex align-items-center gap-2">
+            <span class="spinner-grow spinner-grow-sm text-info" role="status"></span>
+            <span>Jonli yangilanmoqda (2.5s)</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-light" onclick="mqAudio.playChime()">
+            <i class="bi bi-volume-up me-1"></i> Ovozni tekshirish
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: Doctor, Clinic & Health Pass Details -->
+    <div class="col-lg-5">
+      <div class="d-flex flex-column gap-4">
+        
+        <!-- Doctor Info Card -->
+        <div class="mq-card p-4">
+          <h5 class="fw-bold mb-3 border-bottom pb-2">Shifokor Ma'lumotlari</h5>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="{{ doctor.avatar_url }}" class="rounded-4 object-fit-cover shadow-sm" style="width: 75px; height: 75px;" alt="{{ doctor.full_name }}">
+            <div>
+              <h5 class="fw-bold mb-1">{{ doctor.full_name }}</h5>
+              <span class="badge-specialty">{{ doctor.get_primary_specialty }}</span>
+              <div class="text-muted small mt-1">{{ doctor.title }}</div>
+            </div>
+          </div>
+
+          <div class="list-group list-group-flush small">
+            <div class="list-group-item d-flex justify-content-between px-0 py-2">
+              <span class="text-muted"><i class="bi bi-door-closed me-2 text-primary"></i> Xona raqami:</span>
+              <span class="fw-bold text-dark fs-6">{{ doctor.room_number }}</span>
+            </div>
+            <div class="list-group-item d-flex justify-content-between px-0 py-2">
+              <span class="text-muted"><i class="bi bi-hospital me-2 text-primary"></i> Klinika:</span>
+              <span class="fw-semibold text-dark">{{ clinic.name }}</span>
+            </div>
+            <div class="list-group-item d-flex justify-content-between px-0 py-2">
+              <span class="text-muted"><i class="bi bi-geo-alt me-2 text-primary"></i> Manzil:</span>
+              <span class="text-dark text-end">{{ clinic.address }}</span>
+            </div>
+            <div class="list-group-item d-flex justify-content-between px-0 py-2">
+              <span class="text-muted"><i class="bi bi-cash-stack me-2 text-primary"></i> Qabul to'lovi:</span>
+              <span class="fw-bold text-success">{{ doctor.consultation_fee|default:150000 }} so'm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appointment Details & Actions -->
+        <div class="mq-card p-4">
+          <h5 class="fw-bold mb-3 border-bottom pb-2">Qabul Tafsilotlari</h5>
+          <div class="small mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Sana:</span>
+              <span class="fw-semibold">{{ ticket.date|date:"d.m.Y" }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Shikoyat:</span>
+              <span class="fw-semibold">{{ ticket.appointment.chief_complaint|default:"Rejali ko'rik" }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Ustuvorlik:</span>
+              <span class="badge bg-secondary">{{ ticket.get_priority_display }}</span>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm flex-fill" onclick="window.print()">
+              <i class="bi bi-printer me-1"></i> Talonni chop etish
+            </button>
+            {% if ticket.status == 'waiting' %}
+              <form action="{% url 'appointments:cancel' ticket.appointment.id %}" method="post" class="flex-fill" onsubmit="return confirm('Rostdan ham navbatni bekor qilmoqchimisiz?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                  <i class="bi bi-x-circle me-1"></i> Bekor qilish
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const tracker = new PatientQueueTracker('{{ ticket.ticket_code }}', {
+      initialStatus: '{{ ticket.status }}',
+      initialPeopleAhead: {{ people_ahead }},
+      pollInterval: 2500,
+    });
+    tracker.start();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Toshkent Shifokorlari — MedQueue Tashkent{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-0">Toshkent Shifokorlari</h2>
+      <p class="text-muted small mb-0">Jami {{ total_doctors }} nafar malakali mutaxassis</p>
+    </div>
+  </div>
+
+  <!-- SEARCH & FILTER FORM -->
+  <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
+    <form method="get">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold text-muted">Shifokor ismi yoki soha</label>
+          <input type="text" name="q" value="{{ query }}" class="form-control bg-light border-0" placeholder="Dr. Jamshid, Kardiolog...">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold text-muted">Mutaxassislik</label>
+          <select name="specialty" class="form-select bg-light border-0">
+            <option value="">Barcha mutaxassisliklar</option>
+            {% for spec in specialties %}
+              <option value="{{ spec.id }}" {% if selected_specialty == spec.id|stringformat:"i" %}selected{% endif %}>{{ spec.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold text-muted">Klinika</label>
+          <select name="clinic" class="form-select bg-light border-0">
+            <option value="">Barcha klinikalar</option>
+            {% for cl in clinics %}
+              <option value="{{ cl.id }}" {% if selected_clinic == cl.id|stringformat:"i" %}selected{% endif %}>{{ cl.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 mt-auto">
+          <button type="submit" class="btn btn-mq-primary w-100 py-2">
+            <i class="bi bi-search me-1"></i> Qidirish
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- DOCTORS GRID -->
+  <div class="row g-4">
+    {% for item in doctor_data %}
+      <div class="col-md-6 col-lg-4">
+        <div class="mq-card h-100 p-4 d-flex flex-column">
+          
+          <div class="d-flex align-items-start gap-3 mb-3">
+            <img src="{{ item.doctor.avatar_url }}" class="rounded-4 object-fit-cover shadow-sm" style="width: 75px; height: 75px;" alt="{{ item.doctor.full_name }}">
+            <div>
+              <h5 class="fw-bold mb-0">
+                <a href="{% url 'doctors:detail' item.doctor.id %}" class="text-decoration-none text-dark">{{ item.doctor.full_name }}</a>
+              </h5>
+              <span class="badge-specialty mt-1 d-inline-block">{{ item.doctor.get_primary_specialty }}</span>
+              <div class="small text-muted mt-1"><i class="bi bi-hospital me-1"></i> {{ item.doctor.clinic.name }}</div>
+            </div>
+          </div>
+
+          <!-- Doctor Queue Live Status Pill -->
+          <div class="p-3 rounded-3 bg-light border mb-3 small">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted"><i class="bi bi-door-closed me-1 text-primary"></i> Xona:</span>
+              <span class="fw-bold text-dark">{{ item.doctor.room_number }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted"><i class="bi bi-people me-1 text-warning"></i> Navbatda:</span>
+              <span class="fw-bold text-primary">{{ item.waiting_count }} kishi</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted"><i class="bi bi-clock me-1 text-teal"></i> Taxminiy kutish:</span>
+              <span class="fw-bold text-success">~{{ item.est_wait }} daqiqa</span>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-auto pt-2 border-top">
+            <a href="{% url 'doctors:detail' item.doctor.id %}" class="btn btn-sm btn-outline-secondary flex-fill">
+              Batafsil
+            </a>
+            <a href="{% url 'appointments:book_doctor' item.doctor.id %}" class="btn btn-sm btn-mq-primary flex-fill fw-semibold">
+              <i class="bi bi-ticket-perforated me-1"></i> Navbat olish
+            </a>
+          </div>
+
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-center py-5 text-muted">
+        <i class="bi bi-person-x fs-1 d-block mb-2"></i>
+        <h5>Shifokorlar topilmadi</h5>
+        <p class="small">Qidiruv so'zini tekshirib qaytadan urinib ko'ring.</p>
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

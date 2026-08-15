@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Onlayn Navbat Olish — MedQueue Tashkent{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <div class="text-center mb-4">
+        <span class="badge bg-primary-subtle text-primary px-3 py-1 fw-semibold mb-2">ELEKTRON TALON</span>
+        <h2 class="fw-bold">Shifokor Qabuliga Navbat Olish</h2>
+        <p class="text-muted">Klinika, shifokor va qabul turini tanlang. Navbat kodi darhol beriladi.</p>
+      </div>
+
+      <div class="mq-card p-4 p-md-5 bg-white shadow-sm">
+        <form method="post">
+          {% csrf_token %}
+          
+          {% if selected_doctor %}
+            <!-- Selected Doctor Summary Banner -->
+            <div class="p-3 mb-4 rounded-3 bg-light border d-flex align-items-center gap-3">
+              <img src="{{ selected_doctor.avatar_url }}" class="rounded-circle object-fit-cover" style="width: 55px; height: 55px;" alt="">
+              <div>
+                <h5 class="fw-bold mb-0">{{ selected_doctor.full_name }}</h5>
+                <div class="small text-muted">{{ selected_doctor.get_primary_specialty }} • {{ selected_doctor.clinic.name }}</div>
+                <div class="small text-primary fw-semibold"><i class="bi bi-door-closed me-1"></i> {{ selected_doctor.room_number }}</div>
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.clinic|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.doctor|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.appointment_date|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.appointment_type|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.appointment_time|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.priority|as_crispy_field }}
+            </div>
+            <div class="col-12">
+              {{ form.chief_complaint|as_crispy_field }}
+            </div>
+          </div>
+
+          <div class="p-3 my-3 rounded-3 bg-primary-subtle text-primary small d-flex align-items-center gap-2">
+            <i class="bi bi-info-circle-fill fs-5"></i>
+            <div>
+              <b>Eslatma:</b> «Onlayn Jonli Navbat» tanlansa, sizga bugungi navbatdan avtomatik talon (masalan: A-024) ajratiladi va smartfoningizda kutish vaqtini onlayn ko'rib borishingiz mumkin.
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-4">
+            <a href="{% url 'dashboard:landing' %}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-1"></i> Bekor qilish
+            </a>
+            <button type="submit" class="btn btn-mq-primary btn-lg px-5 fw-bold shadow">
+              <i class="bi bi-ticket-perforated-fill me-1"></i> Talonni Rasmiylashtirish
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

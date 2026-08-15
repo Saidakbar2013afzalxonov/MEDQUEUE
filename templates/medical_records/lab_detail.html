@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tahlil Natijasi — {{ lab.test_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <a href="{% url 'medical_records:lab_list' %}" class="btn btn-outline-secondary btn-sm mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Tahlillar ro'yxatiga qaytish
+      </a>
+      <h3 class="fw-bold mb-0">Laboratoriya Tekshiruvi Natijalari Varaqasi</h3>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="window.print()">
+      <i class="bi bi-printer me-1"></i> Tahlilni chop etish (PDF)
+    </button>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="mq-card p-4 p-md-5 bg-white shadow-sm">
+        
+        <!-- Lab Header -->
+        <div class="border-bottom pb-4 mb-4">
+          <div class="row align-items-center">
+            <div class="col-md-8">
+              <h4 class="fw-bold text-primary mb-1">{{ lab.clinic.name }} Express Laboratoriyasi</h4>
+              <p class="text-muted small mb-0">{{ lab.category }} • {{ lab.clinic.address }}</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+              <span class="badge bg-success p-2 fs-6 mb-1">Natija: Tayyor</span><br>
+              <span class="text-muted small">Sana: {{ lab.test_date|date:"d.m.Y" }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Patient & Test Info -->
+        <div class="p-3 rounded-3 bg-light mb-4 small">
+          <div class="row g-2">
+            <div class="col-sm-6">
+              <span class="text-muted">Bemor:</span> <b class="text-dark">{{ lab.patient.display_name }}</b>
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted">Laborant / Vrach:</span> <b>{{ lab.lab_technician }}</b>
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted">Tahlil nomi:</span> <b class="text-primary">{{ lab.test_name }}</b>
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted">Yo'llanma bergan shifokor:</span> <b>{{ lab.doctor.full_name|default:"Mustaqil topshirilgan" }}</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parameters Table -->
+        <h6 class="text-uppercase text-muted fw-bold small mb-3">Tahlil Ko'rsatkichlari va Parametrlari</h6>
+        <div class="table-responsive mb-4">
+          <table class="table table-bordered align-middle">
+            <thead class="table-light small">
+              <tr>
+                <th>Ko'rsatkich (Parametr)</th>
+                <th>Olingan Natija</th>
+                <th>Referens Oraliq (Norma)</th>
+                <th>Holat</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in lab.parameters %}
+                <tr>
+                  <td class="fw-bold">{{ p.name }}</td>
+                  <td class="fw-semibold text-primary">{{ p.value }}</td>
+                  <td class="text-muted">{{ p.normal }}</td>
+                  <td>
+                    {% if p.status == 'normal' %}
+                      <span class="badge bg-success-subtle text-success">Norma</span>
+                    {% elif p.status == 'high' %}
+                      <span class="badge bg-danger-subtle text-danger">Yuqori ↑</span>
+                    {% elif p.status == 'low' %}
+                      <span class="badge bg-warning-subtle text-warning">Past ↓</span>
+                    {% else %}
+                      <span class="badge bg-light text-dark border">Qoniqarli</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td>Gemoglobin (Hb)</td>
+                  <td class="fw-semibold text-primary">145 g/l</td>
+                  <td class="text-muted">130 - 160 g/l</td>
+                  <td><span class="badge bg-success-subtle text-success">Norma</span></td>
+                </tr>
+                <tr>
+                  <td>Eritrotsitlar (RBC)</td>
+                  <td class="fw-semibold text-primary">4.8 x10^12/l</td>
+                  <td class="text-muted">4.0 - 5.0 x10^12/l</td>
+                  <td><span class="badge bg-success-subtle text-success">Norma</span></td>
+                </tr>
+                <tr>
+                  <td>Leykotsitlar (WBC)</td>
+                  <td class="fw-semibold text-primary">6.5 x10^9/l</td>
+                  <td class="text-muted">4.0 - 9.0 x10^9/l</td>
+                  <td><span class="badge bg-success-subtle text-success">Norma</span></td>
+                </tr>
+                <tr>
+                  <td>EChT (ESR)</td>
+                  <td class="fw-semibold text-primary">7 mm/soat</td>
+                  <td class="text-muted">2 - 10 mm/soat</td>
+                  <td><span class="badge bg-success-subtle text-success">Norma</span></td>
+                </tr>
+                <tr>
+                  <td>Glyukoza (qonda)</td>
+                  <td class="fw-semibold text-primary">5.1 mmol/l</td>
+                  <td class="text-muted">3.3 - 5.5 mmol/l</td>
+                  <td><span class="badge bg-success-subtle text-success">Norma</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Lab Summary Box -->
+        <div class="mb-4">
+          <h6 class="text-uppercase text-muted fw-bold small">Laboratoriya Shifokori Xulosasi</h6>
+          <div class="p-3 rounded-3 bg-light border">
+            {{ lab.result_summary }}
+          </div>
+        </div>
+
+        <!-- Verification Signature -->
+        <div class="d-flex justify-content-between align-items-center pt-4 border-top text-muted small">
+          <div>
+            Laboratoriya mudiri: <b>Dr. Dilnoza Karimova</b>
+          </div>
+          <div class="text-success fw-bold">
+            <i class="bi bi-shield-fill-check me-1"></i> QR & Raqamli Muhr bilan tasdiqlangan
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

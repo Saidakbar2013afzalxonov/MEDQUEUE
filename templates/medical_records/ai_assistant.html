@@ -1,0 +1,402 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Tibbiy Yordamchi — MedQueue Tashkent{% endblock %}
+
+{% block extra_head %}
+<style>
+  .mq-chat-container {
+    height: 520px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    padding: 1.25rem;
+    background: #f8fafc;
+    border-radius: 1rem 1rem 0 0;
+  }
+  .mq-chat-bubble-ai {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.25rem 1.25rem 1.25rem 0.25rem;
+    padding: 1rem 1.25rem;
+    max-width: 82%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    color: #1e293b;
+    line-height: 1.55;
+  }
+  .mq-chat-bubble-user {
+    background: #0284c7;
+    color: #ffffff;
+    border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
+    padding: 0.85rem 1.25rem;
+    max-width: 78%;
+    box-shadow: 0 4px 10px rgba(2, 132, 199, 0.2);
+    line-height: 1.5;
+  }
+  .typing-indicator span {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background-color: #0284c7;
+    border-radius: 50%;
+    margin: 0 2px;
+    animation: typingBounce 1.4s infinite ease-in-out both;
+  }
+  .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+  .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+  @keyframes typingBounce {
+    0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+  .quick-chip {
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  .quick-chip:hover {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0284c7 !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- TOP HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 fw-bold mb-1">
+        <i class="bi bi-stars text-warning me-1"></i> AI TIBBIY DO'ST
+      </span>
+      <h3 class="fw-bold mb-0">AI Yordamchi bilan Suhbat</h3>
+      <p class="text-muted small mb-0">G'amxo'r, do'stona va xavfsiz tibbiy maslahatchi</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm" onclick="resetChat()">
+        <i class="bi bi-arrow-clockwise me-1"></i> Yangi Suhbat Boshlash
+      </button>
+      <a href="{% url 'doctors:list' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-person-badge me-1"></i> Shifokorlar
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-9">
+      
+      <!-- MAIN CHAT CARD -->
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        
+        <!-- CHAT HEADER BAR -->
+        <div class="p-3 px-4 border-bottom bg-white d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-3">
+            <div class="position-relative">
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 44px; height: 44px; font-size: 1.25rem;">
+                <i class="bi bi-robot"></i>
+              </div>
+              <span class="position-absolute bottom-0 end-0 p-1 bg-success border border-white rounded-circle" style="width: 12px; height: 12px;"></span>
+            </div>
+            <div>
+              <div class="fw-bold text-dark fs-6 mb-0">MedQueue AI Maslahatchi</div>
+              <div class="text-muted small d-flex align-items-center gap-1" style="font-size: 0.75rem;">
+                <span class="text-success fw-semibold">● Onlayn</span> • Do'stona tibbiy yordamchi
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="badge bg-light text-muted border px-2 py-1 small">
+              <i class="bi bi-shield-check text-primary me-1"></i> Xavfsiz & Maxfiy
+            </span>
+          </div>
+        </div>
+
+        <!-- CHAT MESSAGE STREAM -->
+        <div id="chatMessages" class="mq-chat-container d-flex flex-column gap-3">
+          
+          <!-- INITIAL WELCOME MESSAGE -->
+          <div class="d-flex align-items-start gap-2">
+            <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; font-size: 0.95rem;">
+              <i class="bi bi-robot"></i>
+            </div>
+            <div class="mq-chat-bubble-ai">
+              <p class="mb-2">
+                Assalomu alaykum! Men MedQueue ning aqlli va g'amxo'r yordamchisiman. Sizni qandaydir og'riq yoki alomat bezovta qilyaptimi?
+              </p>
+              <p class="mb-0 text-muted small">
+                Keling, bemalol do'stona suhbatlashib, vaziyatingizni ko'rib chiqamiz. O'zingizni qanday his qilyapsiz?
+              </p>
+            </div>
+          </div>
+
+          <!-- INITIAL QUICK SUGGESTIONS -->
+          <div id="quickRepliesContainer" class="d-flex flex-wrap gap-2 ps-4 ms-2">
+            <span class="btn btn-sm btn-light border rounded-pill px-3 py-1 small text-dark quick-chip" onclick="sendQuickReply('Boshim og\'riyapti')">
+              🧠 Boshim og'riyapti
+            </span>
+            <span class="btn btn-sm btn-light border rounded-pill px-3 py-1 small text-dark quick-chip" onclick="sendQuickReply('Yuragim tez-tez sanchyapti va bosim bor')">
+              🫀 Yurak sanchishi va bosim
+            </span>
+            <span class="btn btn-sm btn-light border rounded-pill px-3 py-1 small text-dark quick-chip" onclick="sendQuickReply('Tomoq og\'riyapti va yo\'tal bor')">
+              🗣 Tomoq og'rig'i va yo'tal
+            </span>
+            <span class="btn btn-sm btn-light border rounded-pill px-3 py-1 small text-dark quick-chip" onclick="sendQuickReply('Qorin sohasida og\'riq bezovta qilyapti')">
+              🥗 Qorin og'rig'i
+            </span>
+          </div>
+
+        </div>
+
+        <!-- TYPING INDICATOR (Hidden by default) -->
+        <div id="typingIndicator" class="px-4 py-2 bg-light border-top d-none d-flex align-items-center gap-2">
+          <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.75rem;">
+            <i class="bi bi-robot"></i>
+          </div>
+          <span class="small text-muted">AI yozmoqda</span>
+          <div class="typing-indicator ms-1">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- CHAT INPUT BAR -->
+        <div class="p-3 bg-white border-top">
+          <form id="chatForm" onsubmit="handleFormSubmit(event)">
+            <div class="input-group input-group-lg">
+              <input type="text" id="userInput" class="form-control border-2 fs-6" placeholder="Alomatlaringizni erkin yozing (masalan: '2 kundan beri ensam og'riyapti')..." autocomplete="off" required>
+              <button type="submit" id="btnSend" class="btn btn-mq-primary px-4 fw-bold shadow-sm d-flex align-items-center gap-2">
+                <span>Yuborish</span> <i class="bi bi-send-fill"></i>
+              </button>
+            </div>
+          </form>
+
+          <!-- BOTTOM DISCLAIMER -->
+          <div class="text-center mt-2 text-muted" style="font-size: 0.75rem;">
+            <i class="bi bi-info-circle me-1"></i> Bu AI tavsiyasi tashxis emas. Yakuniy qaror va davolashni faqat malakali shifokor belgilaydi. Dori tavsiya qilinmaydi.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let conversationHistory = [];
+
+  function appendUserMessage(text) {
+    const container = document.getElementById('chatMessages');
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'd-flex justify-content-end';
+    msgDiv.innerHTML = `
+      <div class="mq-chat-bubble-user">
+        ${escapeHtml(text)}
+      </div>
+    `;
+    container.appendChild(msgDiv);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function appendAIMessage(messageText, quickReplies, recommendationData) {
+    const container = document.getElementById('chatMessages');
+    
+    // Remove old quick replies container
+    const oldQuick = document.getElementById('quickRepliesContainer');
+    if (oldQuick) oldQuick.remove();
+
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'd-flex flex-column gap-2';
+
+    let doctorsHtml = '';
+    let emergencyHtml = '';
+
+    if (recommendationData && recommendationData.is_emergency) {
+      emergencyHtml = `
+        <div class="p-3 mt-2 rounded-4 text-white shadow-sm" style="background: linear-gradient(135deg, #dc3545, #b02a37);">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-telephone-outbound-fill fs-4"></i>
+            <h6 class="fw-bold mb-0">ZUDLIK BILAN TEZ YORDAM CHAQIRING!</h6>
+          </div>
+          <p class="small mb-3 opacity-90">Kiritilgan alomatlar shoshilinch tez tibbiy aralashuvni talab qilishi mumkin.</p>
+          <a href="tel:103" class="btn btn-light btn-sm text-danger fw-bold px-4 py-2">
+            <i class="bi bi-telephone-fill me-1"></i> 103 — Tez Yordamga Qo'ng'iroq Qilish
+          </a>
+        </div>
+      `;
+    }
+
+    if (recommendationData && recommendationData.is_ready_for_recommendation && recommendationData.matched_doctors && recommendationData.matched_doctors.length > 0) {
+      let cards = '';
+      recommendationData.matched_doctors.forEach(doc => {
+        cards += `
+          <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <div class="d-flex align-items-center gap-3">
+              <img src="${doc.avatar_url}" class="rounded-circle object-fit-cover" style="width: 46px; height: 46px;" alt="">
+              <div>
+                <div class="fw-bold text-dark fs-6">${escapeHtml(doc.full_name)}</div>
+                <div class="small text-muted">${escapeHtml(doc.clinic_name)} • ${escapeHtml(doc.room_number)}</div>
+                <div class="d-flex gap-2 mt-1">
+                  <span class="badge bg-primary-subtle text-primary font-monospace" style="font-size: 0.7rem;">Navbatda: ${doc.waiting_count} kishi</span>
+                  <span class="badge bg-success-subtle text-success font-monospace" style="font-size: 0.7rem;">~${doc.estimated_wait_minutes} min</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <a href="/appointments/book/?doctor=${doc.id}" class="btn btn-mq-primary btn-sm px-3 fw-bold">
+                <i class="bi bi-ticket-perforated-fill me-1"></i> Navbat Olish
+              </a>
+            </div>
+          </div>
+        `;
+      });
+
+      doctorsHtml = `
+        <div class="mt-3 p-3 bg-white rounded-4 border shadow-sm">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-primary px-3 py-1 fs-6">Soha: ${escapeHtml(recommendationData.ehtimoliy_soha)}</span>
+            <span class="badge bg-secondary-subtle text-dark">Eng kam kutish vaqti</span>
+          </div>
+          <h6 class="fw-bold text-dark mb-2">Sizga tavsiya etilgan shifokorlar:</h6>
+          ${cards}
+        </div>
+      `;
+    }
+
+    let quickRepliesHtml = '';
+    if (quickReplies && quickReplies.length > 0) {
+      let buttons = '';
+      quickReplies.forEach(qr => {
+        buttons += `<span class="btn btn-sm btn-light border rounded-pill px-3 py-1 small text-dark quick-chip" onclick="sendQuickReply('${escapeHtml(qr)}')">${escapeHtml(qr)}</span>`;
+      });
+      quickRepliesHtml = `
+        <div id="quickRepliesContainer" class="d-flex flex-wrap gap-2 ps-4 ms-2 mt-1">
+          ${buttons}
+        </div>
+      `;
+    }
+
+    msgDiv.innerHTML = `
+      <div class="d-flex align-items-start gap-2">
+        <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; font-size: 0.95rem;">
+          <i class="bi bi-robot"></i>
+        </div>
+        <div class="mq-chat-bubble-ai">
+          <div>${escapeHtml(messageText)}</div>
+          ${emergencyHtml}
+          ${doctorsHtml}
+        </div>
+      </div>
+      ${quickRepliesHtml}
+    `;
+
+    container.appendChild(msgDiv);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById('userInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    input.value = '';
+    sendMessage(message);
+  }
+
+  function sendQuickReply(text) {
+    sendMessage(text);
+  }
+
+  function sendMessage(message) {
+    appendUserMessage(message);
+
+    // Show typing indicator
+    const typing = document.getElementById('typingIndicator');
+    typing.classList.remove('d-none');
+
+    const container = document.getElementById('chatMessages');
+    container.scrollTop = container.scrollHeight;
+
+    // Send to API
+    fetch('/api/v1/ai/chat/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken') || ''
+      },
+      body: JSON.stringify({
+        message: message,
+        history: conversationHistory
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      typing.classList.add('d-none');
+      if (data.success && data.result) {
+        const res = data.result;
+        conversationHistory.push({ role: 'user', content: message });
+        conversationHistory.push({ role: 'assistant', content: res.message });
+
+        appendAIMessage(res.message, res.quick_replies, res);
+      } else {
+        appendAIMessage("Kechirasiz, xatolik yuz berdi. Iltimos qaytadan urinib ko'ring.", ["Qayta urinish"], null);
+      }
+    })
+    .catch(err => {
+      typing.classList.add('d-none');
+      appendAIMessage("Aloqa xatosi yuz berdi. Iltimos yana bir bor xabar yozing.", ["Qayta yuborish"], null);
+    });
+  }
+
+  function resetChat() {
+    conversationHistory = [];
+    const container = document.getElementById('chatMessages');
+    container.innerHTML = `
+      <div class="d-flex align-items-start gap-2">
+        <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; font-size: 0.95rem;">
+          <i class="bi bi-robot"></i>
+        </div>
+        <div class="mq-chat-bubble-ai">
+          <p class="mb-2">
+            Salom! Yangi suhbatni boshlaymiz. Qanday alomat yoki og'riq bezovta qilyapti?
+          </p>
+          <p class="mb-0 text-muted small">
+            Do'stona suhbatlashib, sizga mos yo'nalish va shifokorni topishga yordam beraman.
+          </p>
+        </div>
+      </div>
+      <div id="quickRepliesContainer" class="d-flex flex-wrap gap-2 ps-4 ms-2">
+        <span class="btn btn-sm btn-light border rounded-pill px-3 py-1 small text-dark quick-chip" onclick="sendQuickReply('Boshim og\'riyapti')">🧠 Boshim og'riyapti</span>
+        <span class="btn btn-sm btn-light border rounded-pill px-3 py-1 small text-dark quick-chip" onclick="sendQuickReply('Yuragim tez urib sanchyapti')">🫀 Yurak sanchishi</span>
+        <span class="btn btn-sm btn-light border rounded-pill px-3 py-1 small text-dark quick-chip" onclick="sendQuickReply('Tomoq og\'riyapti va yo\'tal bor')">🗣 Tomoq og'rig'i</span>
+        <span class="btn btn-sm btn-light border rounded-pill px-3 py-1 small text-dark quick-chip" onclick="sendQuickReply('Qornim og\'riyapti')">🥗 Qorin og'rig'i</span>
+      </div>
+    `;
+  }
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+</script>
+{% endblock %}

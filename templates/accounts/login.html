@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Tizimga Kirish — MedQueue Tashkent{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      
+      <div class="text-center mb-4">
+        <div class="mq-brand-icon mx-auto mb-3" style="width: 55px; height: 55px; font-size: 1.75rem;">
+          <i class="bi bi-activity"></i>
+        </div>
+        <h3 class="fw-bold font-heading">MedQueue Tashkent</h3>
+        <p class="text-muted small">Tizimga kirish uchun telefon raqam yoki username kiriting</p>
+      </div>
+
+      <!-- MAIN LOGIN FORM -->
+      <div class="mq-card p-4 p-md-5 bg-white shadow-sm">
+        <form method="post">
+          {% csrf_token %}
+          
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Telefon yoki Foydalanuvchi nomi</label>
+            {{ form.username_or_phone }}
+            {% if form.username_or_phone.errors %}
+              <div class="text-danger small mt-1">{{ form.username_or_phone.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Parol</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+              <div class="text-danger small mt-1">{{ form.password.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+              {{ form.remember_me }}
+              <label class="form-check-label small text-muted" for="{{ form.remember_me.id_for_label }}">Eslab qolish</label>
+            </div>
+            <a href="#" class="small text-decoration-none">Parolni unutdingizmi?</a>
+          </div>
+
+          <button type="submit" class="btn btn-mq-primary btn-lg w-100 py-3 fw-bold shadow">
+            Tizimga Kirish
+          </button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top small text-muted">
+          Hisobingiz yo'qmi? 
+          <a href="{% url 'accounts:register' %}" class="text-primary fw-semibold text-decoration-none">Ro'yxatdan o'tish</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

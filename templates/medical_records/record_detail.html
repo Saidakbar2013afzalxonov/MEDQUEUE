@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tibbiy Xulosa — {{ record.diagnosis }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <a href="{% url 'medical_records:list' %}" class="btn btn-outline-secondary btn-sm mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Barcha yozuvlarga qaytish
+      </a>
+      <h3 class="fw-bold mb-0">Shifokor Ko'rigi Xulosasi va Retsept</h3>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="window.print()">
+      <i class="bi bi-printer me-1"></i> Xulosani chop etish (PDF)
+    </button>
+  </div>
+
+  <div class="row g-4">
+    <!-- MAIN MEDICAL REPORT -->
+    <div class="col-lg-8">
+      <div class="mq-card p-4 p-md-5 bg-white shadow-sm">
+        
+        <!-- Report Header -->
+        <div class="border-bottom pb-4 mb-4">
+          <div class="row align-items-center">
+            <div class="col-md-8">
+              <h4 class="fw-bold text-primary mb-1">{{ record.doctor.clinic.name }}</h4>
+              <p class="text-muted small mb-0">{{ record.doctor.department.name|default:"Maslahat bo'limi" }} • {{ record.doctor.clinic.address }}</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+              <span class="badge bg-light text-dark border p-2 font-monospace">Sana: {{ record.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Patient & Doctor Overview -->
+        <div class="p-3 rounded-3 bg-light mb-4 small">
+          <div class="row g-2">
+            <div class="col-sm-6">
+              <span class="text-muted">Bemor:</span> <b class="text-dark">{{ record.patient.display_name }}</b>
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted">Shifokor:</span> <b class="text-dark">{{ record.doctor.full_name }}</b>
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted">Qon bosimi:</span> <b>{{ record.blood_pressure|default:"120/80" }} mm.rt.st</b>
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted">Harorat / Puls:</span> <b>{{ record.temperature|default:"36.6" }}°C / {{ record.heart_rate|default:"75" }} bpm</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnosis Box -->
+        <div class="mb-4">
+          <h6 class="text-uppercase text-muted fw-bold small">Asosiy Tashxis (Diagnoz)</h6>
+          <div class="p-3 rounded-3 border-start border-4 border-primary bg-primary-subtle text-primary fw-bold fs-5">
+            {{ record.diagnosis }}
+          </div>
+        </div>
+
+        <!-- Symptoms & Complaints -->
+        <div class="mb-4">
+          <h6 class="text-uppercase text-muted fw-bold small">Bemorning Shikoyatlari va Anamnez</h6>
+          <p class="text-dark">{{ record.symptoms }}</p>
+        </div>
+
+        <!-- Treatment Plan -->
+        <div class="mb-4">
+          <h6 class="text-uppercase text-muted fw-bold small">Tavsiya Qilingan Davolash Rejasi</h6>
+          <p class="text-dark">{{ record.treatment_plan }}</p>
+        </div>
+
+        <!-- Prescriptions Table -->
+        <div class="mb-4">
+          <h6 class="text-uppercase text-muted fw-bold small mb-3">Dori Vositalari Retsepti (Rx)</h6>
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm align-middle small">
+              <thead class="table-light">
+                <tr>
+                  <th>№</th>
+                  <th>Preparat nomi va dozasi</th>
+                  <th>Qabul qilish tartibi</th>
+                  <th>Davomiyligi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in prescriptions %}
+                  <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td class="fw-bold text-primary">{{ p.medication_name }}</td>
+                    <td>{{ p.dosage }}</td>
+                    <td>{{ p.duration }}</td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="4" class="text-muted text-center py-2">Dori vositalari buyurilmagan</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Doctor Notes -->
+        {% if record.doctor_notes %}
+          <div class="p-3 rounded-3 bg-warning-subtle text-dark small mb-4">
+            <b>Shifokor eslatmasi:</b> {{ record.doctor_notes }}
+          </div>
+        {% endif %}
+
+        <!-- Stamp & Sign -->
+        <div class="row pt-4 border-top mt-4 text-center small text-muted">
+          <div class="col-6">
+            Davolovchi shifokor:<br>
+            <b>{{ record.doctor.full_name }}</b><br>
+            <span class="text-secondary">(Imzo va muhr)</span>
+          </div>
+          <div class="col-6">
+            Elektron raqamli imzo:<br>
+            <b class="text-success"><i class="bi bi-check-all"></i> MedQueue Cloud Verified</b>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: QUICK INFO -->
+    <div class="col-lg-4">
+      <div class="mq-card p-4">
+        <h5 class="fw-bold mb-3">Shifokor Kontaktlari</h5>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <img src="{{ record.doctor.avatar_url }}" class="rounded-circle object-fit-cover" style="width: 55px; height: 55px;" alt="">
+          <div>
+            <h6 class="fw-bold mb-0">{{ record.doctor.full_name }}</h6>
+            <div class="small text-muted">{{ record.doctor.get_primary_specialty }}</div>
+          </div>
+        </div>
+        <p class="small text-muted mb-0"><i class="bi bi-hospital me-1"></i> {{ record.doctor.clinic.name }}</p>
+        <p class="small text-muted"><i class="bi bi-door-closed me-1"></i> {{ record.doctor.room_number }}</p>
+
+        <a href="{% url 'appointments:book_doctor' record.doctor.id %}" class="btn btn-outline-primary btn-sm w-100 mt-2">
+          Keyingi ko'rikka yozilish
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

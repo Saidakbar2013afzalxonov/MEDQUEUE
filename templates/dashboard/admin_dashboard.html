@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Klinika Administratori & Analitika — MedQueue Tashkent{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <!-- ADMIN HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <span class="badge bg-warning text-dark px-3 py-1 fw-bold mb-1">
+        <i class="bi bi-shield-lock-fill me-1"></i> ADMIN BOSHQARUV MARKAZI
+      </span>
+      <h2 class="fw-bold mb-0">Toshkent Tibbiyot Ekotizimi Analitikasi</h2>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:admin_doctors_list' %}" class="btn btn-warning text-dark btn-sm fw-bold">
+        <i class="bi bi-people-fill me-1"></i> Shifokorlar Boshqaruvi
+      </a>
+      <a href="{% url 'appointments:tv_display_default' %}" target="_blank" class="btn btn-outline-dark btn-sm">
+        <i class="bi bi-tv me-1"></i> TV Kutish zali
+      </a>
+      <a href="/django-admin/" target="_blank" class="btn btn-primary btn-sm">
+        <i class="bi bi-gear-fill me-1"></i> Django Admin
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI METRICS ROW -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="mq-stat-card border-start border-4 border-primary">
+        <div class="text-muted small text-uppercase fw-semibold">Jami Klinikalar</div>
+        <div class="mq-stat-number text-primary">{{ total_clinics }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="mq-stat-card border-start border-4 border-teal" style="border-left-color: var(--mq-teal) !important;">
+        <div class="text-muted small text-uppercase fw-semibold">Shifokorlar</div>
+        <div class="mq-stat-number" style="color: var(--mq-teal);">{{ total_doctors }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="mq-stat-card border-start border-4 border-emerald" style="border-left-color: var(--mq-emerald) !important;">
+        <div class="text-muted small text-uppercase fw-semibold">Ro'yxatdan O'tgan Bemorlar</div>
+        <div class="mq-stat-number" style="color: var(--mq-emerald);">{{ total_patients }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="mq-stat-card border-start border-4 border-warning">
+        <div class="text-muted small text-uppercase fw-semibold">Bugungi Navbatlar</div>
+        <div class="mq-stat-number text-warning">{{ total_appointments_today }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="row g-4 mb-4">
+    <!-- Chart 1: Hourly Load Distribution -->
+    <div class="col-lg-8">
+      <div class="mq-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Soatlik Navbat Oqimi Yuklamasi (08:00 - 20:00)</h5>
+          <span class="badge bg-light text-muted border">Bugungi real-vaqt</span>
+        </div>
+        <div style="height: 280px;">
+          <canvas id="hourlyLoadChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Department Share -->
+    <div class="col-lg-4">
+      <div class="mq-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Bo'limlar Bo'yicha Taqsimot</h5>
+        <div style="height: 280px; position: relative;">
+          <canvas id="departmentChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="row g-4 mb-4">
+    <!-- Chart 3: Weekly Patient Dynamics -->
+    <div class="col-lg-6">
+      <div class="mq-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Haftalik Bemorlar Oqimi (Oxirgi 7 kun)</h5>
+        <div style="height: 250px;">
+          <canvas id="weeklyTrendsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 4: Average Wait Time Trend -->
+    <div class="col-lg-6">
+      <div class="mq-card p-4 h-100">
+        <h5 class="fw-bold mb-3">O'rtacha Kutish Vaqti Kamayishi (Daqiqa)</h5>
+        <div style="height: 250px;">
+          <canvas id="waitTimeReductionChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCTORS LIVE QUEUE PERFORMANCE TABLE -->
+  <div class="mq-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Shifokorlar Bo'yicha Jonli Navbat Holati ({{ today|date:"d.m.Y" }})</h5>
+    <div class="table-responsive">
+      <table class="table table-mq align-middle">
+        <thead>
+          <tr>
+            <th>Shifokor</th>
+            <th>Klinika & Bo'lim</th>
+            <th>Xona</th>
+            <th>Navbatda</th>
+            <th>Qabul Qilindi</th>
+            <th>Hozirgi Bemor</th>
+            <th>Holati</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in doctor_summary %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <img src="{{ item.doctor.avatar_url }}" class="rounded-circle object-fit-cover" style="width: 38px; height: 38px;" alt="{{ item.doctor.full_name }}">
+                  <div>
+                    <div class="fw-bold">{{ item.doctor.full_name }}</div>
+                    <div class="small text-muted">{{ item.doctor.get_primary_specialty }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div>{{ item.doctor.clinic.name }}</div>
+                <div class="small text-muted">{{ item.doctor.department.name|default:"Umumiy" }}</div>
+              </td>
+              <td><span class="badge bg-light text-dark border">{{ item.doctor.room_number }}</span></td>
+              <td><span class="badge bg-warning text-dark fw-bold">{{ item.waiting }} kishi</span></td>
+              <td><span class="badge bg-success">{{ item.completed }} ta</span></td>
+              <td>
+                {% if item.current %}
+                  <span class="badge-status-called font-monospace">{{ item.current.ticket_code }}</span>
+                {% else %}
+                  <span class="text-muted small">Bo'sh</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.doctor.current_status == 'available' %}
+                  <span class="badge-status-available"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Qabulda</span>
+                {% elif item.doctor.current_status == 'break' %}
+                  <span class="badge bg-warning text-dark">Tanaffus</span>
+                {% else %}
+                  <span class="badge bg-secondary">Tugadi</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RECENT QUEUE ACTIVITY LOGS -->
+  <div class="mq-card p-4">
+    <h5 class="fw-bold mb-3">Tizimdagi So'nggi Amallar Jurnali (Audit Log)</h5>
+    <div class="list-group list-group-flush small">
+      {% for log in recent_logs %}
+        <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+          <div>
+            <span class="badge bg-dark font-monospace me-2">{{ log.ticket.ticket_code }}</span>
+            <span class="text-dark">{{ log.message }}</span>
+          </div>
+          <span class="text-muted small">{{ log.timestamp|date:"H:i:s" }}</span>
+        </div>
+      {% empty %}
+        <div class="text-muted text-center py-3">Jurnallar mavjud emas</div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const res = await fetch('/api/v1/admin/analytics/');
+      const data = await res.json();
+
+      if (data.success) {
+        // 1. Hourly Chart
+        new Chart(document.getElementById('hourlyLoadChart'), {
+          type: 'line',
+          data: {
+            labels: data.hourly.labels,
+            datasets: [{
+              label: 'Bemorlar oqimi (soatiga)',
+              data: data.hourly.data,
+              borderColor: '#0284c7',
+              backgroundColor: 'rgba(2, 132, 199, 0.12)',
+              fill: true,
+              tension: 0.35,
+              borderWidth: 3,
+              pointRadius: 4,
+              pointBackgroundColor: '#0284c7',
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+          }
+        });
+
+        // 2. Department Chart
+        new Chart(document.getElementById('departmentChart'), {
+          type: 'doughnut',
+          data: {
+            labels: data.departments.labels,
+            datasets: [{
+              data: data.departments.data,
+              backgroundColor: ['#0284c7', '#0d9488', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b'],
+              borderWidth: 2,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+
+        // 3. Weekly Trends Chart
+        new Chart(document.getElementById('weeklyTrendsChart'), {
+          type: 'bar',
+          data: {
+            labels: data.weekly.labels,
+            datasets: [{
+              label: 'Bemorlar soni',
+              data: data.weekly.patients,
+              backgroundColor: '#0d9488',
+              borderRadius: 8,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+          }
+        });
+
+        // 4. Wait Time Reduction Chart
+        new Chart(document.getElementById('waitTimeReductionChart'), {
+          type: 'line',
+          data: {
+            labels: data.weekly.labels,
+            datasets: [{
+              label: 'O\'rtacha kutish (daq)',
+              data: data.weekly.wait_times,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+              fill: true,
+              tension: 0.3,
+              borderWidth: 3,
+              pointRadius: 4,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+          }
+        });
+      }
+    } catch (e) {
+      console.error('Analytics load error:', e);
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,659 @@
+/* ==========================================================================
+   MedQueue Tashkent — Modern Accessible Healthcare Design System
+   WCAG 2.1 AA Compliant • High Contrast • Senior Friendly • Engaging UI/UX
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  /* Dynamic Accessibility Font Scale Factor */
+  --mq-font-scale: 1;
+  --font-base: calc(1rem * var(--mq-font-scale));
+
+  /* Brand Medical Color Palette */
+  --mq-primary: #0284c7;
+  --mq-primary-hover: #0369a1;
+  --mq-primary-light: #e0f2fe;
+  --mq-primary-glow: rgba(2, 132, 199, 0.25);
+  
+  --mq-teal: #0d9488;
+  --mq-teal-hover: #0f766e;
+  --mq-teal-light: #ccfbf1;
+  --mq-teal-glow: rgba(13, 148, 136, 0.25);
+
+  --mq-emerald: #10b981;
+  --mq-emerald-hover: #059669;
+  --mq-emerald-light: #d1fae5;
+  --mq-emerald-glow: rgba(16, 185, 129, 0.25);
+
+  --mq-amber: #f59e0b;
+  --mq-amber-light: #fef3c7;
+  --mq-amber-glow: rgba(245, 158, 11, 0.25);
+
+  --mq-rose: #f43f5e;
+  --mq-rose-light: #ffe4e6;
+
+  --mq-indigo: #6366f1;
+  --mq-indigo-light: #e0e7ff;
+
+  /* Neutral Slate Palette */
+  --mq-slate-950: #020617;
+  --mq-slate-900: #0f172a;
+  --mq-slate-800: #1e293b;
+  --mq-slate-700: #334155;
+  --mq-slate-600: #475569;
+  --mq-slate-500: #64748b;
+  --mq-slate-400: #94a3b8;
+  --mq-slate-300: #cbd5e1;
+  --mq-slate-200: #e2e8f0;
+  --mq-slate-100: #f1f5f9;
+  --mq-slate-50: #f8fafc;
+
+  /* Surfaces & Backgrounds */
+  --mq-bg: #f8fafc;
+  --mq-card-bg: #ffffff;
+  --mq-card-border: #e2e8f0;
+  
+  /* Depth & Elevation Shadows */
+  --mq-shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.05), 0 1px 4px -1px rgba(15, 23, 42, 0.03);
+  --mq-shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+  --mq-shadow-lg: 0 20px 35px -8px rgba(15, 23, 42, 0.12), 0 8px 16px -4px rgba(15, 23, 42, 0.06);
+  --mq-shadow-xl: 0 25px 50px -12px rgba(15, 23, 42, 0.2);
+  --mq-shadow-glow: 0 0 25px rgba(2, 132, 199, 0.35);
+
+  /* Glassmorphism */
+  --mq-glass-bg: rgba(255, 255, 255, 0.88);
+  --mq-glass-border: rgba(226, 232, 240, 0.85);
+
+  /* Typography */
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ==========================================================================
+   Accessibility Scale Rules (A- / A / A+ / A++)
+   ========================================================================== */
+html[data-font-size="small"] { --mq-font-scale: 0.9; }
+html[data-font-size="medium"] { --mq-font-scale: 1; }
+html[data-font-size="large"] { --mq-font-scale: 1.15; }
+html[data-font-size="xlarge"] { --mq-font-scale: 1.3; }
+
+/* ==========================================================================
+   High Contrast Mode (WCAG AAA - Black / White / Vivid Yellow)
+   ========================================================================== */
+html[data-theme="high-contrast"],
+body.high-contrast-mode {
+  --mq-bg: #000000 !important;
+  --mq-card-bg: #121212 !important;
+  --mq-card-border: #ffffff !important;
+  --mq-slate-900: #ffffff !important;
+  --mq-slate-800: #f8fafc !important;
+  --mq-slate-700: #f1f5f9 !important;
+  --mq-slate-600: #e2e8f0 !important;
+  --mq-slate-500: #cbd5e1 !important;
+  --mq-primary: #ffff00 !important;
+  --mq-primary-light: #262626 !important;
+  --mq-primary-hover: #e6e600 !important;
+  --mq-teal: #00ffff !important;
+  --mq-emerald: #00ff66 !important;
+  --mq-glass-bg: #000000 !important;
+  --mq-glass-border: #ffffff !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] .navbar,
+html[data-theme="high-contrast"] .mq-navbar,
+html[data-theme="high-contrast"] .mq-card,
+html[data-theme="high-contrast"] .bg-white,
+html[data-theme="high-contrast"] .bg-light,
+html[data-theme="high-contrast"] .modal-content,
+html[data-theme="high-contrast"] .dropdown-menu {
+  background-color: #121212 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+html[data-theme="high-contrast"] a {
+  color: #ffff00 !important;
+  text-decoration: underline !important;
+}
+
+html[data-theme="high-contrast"] .btn-mq-primary,
+html[data-theme="high-contrast"] .btn-primary {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  font-weight: 800 !important;
+  border: 2px solid #ffffff !important;
+}
+
+html[data-theme="high-contrast"] .btn-mq-secondary,
+html[data-theme="high-contrast"] .btn-outline-secondary,
+html[data-theme="high-contrast"] .btn-light {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+html[data-theme="high-contrast"] .form-control,
+html[data-theme="high-contrast"] .form-select {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+html[data-theme="high-contrast"] .badge,
+html[data-theme="high-contrast"] .badge-specialty {
+  background-color: #000000 !important;
+  color: #ffff00 !important;
+  border: 1px solid #ffff00 !important;
+}
+
+/* ==========================================================================
+   Simple Mode (Oddiy Rejim - Senior & Low-Distraction Mode)
+   ========================================================================== */
+html[data-mode="simple"] .floating-hero-pill,
+html[data-mode="simple"] .pulse-ring,
+html[data-mode="simple"] .decorative-mesh {
+  display: none !important;
+}
+
+html[data-mode="simple"] body {
+  font-size: calc(1.1rem * var(--mq-font-scale)) !important;
+}
+
+html[data-mode="simple"] button,
+html[data-mode="simple"] .btn,
+html[data-mode="simple"] .nav-link {
+  min-height: 54px !important;
+  font-size: 1.15rem !important;
+  padding: 0.85rem 1.6rem !important;
+}
+
+html[data-mode="simple"] .mq-card {
+  border-width: 2px !important;
+  margin-bottom: 1.5rem !important;
+}
+
+/* ==========================================================================
+   Base Resets & Typography
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--font-base);
+  background-color: var(--mq-bg);
+  color: var(--mq-slate-900);
+  line-height: 1.65;
+  overflow-x: hidden;
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--mq-slate-900);
+}
+
+/* Minimum 44x44px Touch Targets (WCAG Standard) */
+button,
+.btn,
+a.btn,
+.nav-link,
+input[type="button"],
+input[type="submit"],
+.dropdown-item {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Visible Keyboard Focus Indicator */
+:focus-visible {
+  outline: 3px solid var(--mq-primary) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px var(--mq-primary-glow) !important;
+}
+
+/* ==========================================================================
+   Top Accessibility Utility Bar
+   ========================================================================== */
+.mq-a11y-bar {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.82rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  z-index: 1040;
+}
+
+.mq-a11y-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 32px;
+}
+
+.mq-a11y-btn:hover,
+.mq-a11y-btn.active {
+  background: var(--mq-primary);
+  border-color: var(--mq-primary);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Navigation Bar (Glassmorphic)
+   ========================================================================== */
+.mq-navbar {
+  background: var(--mq-glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--mq-glass-border);
+  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.04);
+  transition: all 0.3s ease;
+}
+
+.mq-brand-logo {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.35rem;
+  background: linear-gradient(135deg, var(--mq-primary) 0%, var(--mq-teal) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.mq-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--mq-primary) 0%, var(--mq-teal) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 14px var(--mq-primary-glow);
+}
+
+.nav-link {
+  font-weight: 500;
+  color: var(--mq-slate-600);
+  padding: 0.55rem 1.1rem;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--mq-primary);
+  background: var(--mq-primary-light);
+}
+
+/* ==========================================================================
+   Buttons with Depth & Elevation
+   ========================================================================== */
+.btn-mq-primary {
+  background: linear-gradient(135deg, var(--mq-primary) 0%, #0274b3 100%);
+  color: #ffffff;
+  border: none;
+  font-weight: 600;
+  padding: 0.65rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px var(--mq-primary-glow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-mq-primary:hover {
+  background: linear-gradient(135deg, var(--mq-primary-hover) 0%, #026094 100%);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px var(--mq-primary-glow);
+}
+
+.btn-mq-primary:active {
+  transform: translateY(0);
+}
+
+.btn-mq-secondary {
+  background: #ffffff;
+  color: var(--mq-slate-700);
+  border: 1px solid var(--mq-slate-300);
+  font-weight: 600;
+  padding: 0.65rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: var(--mq-shadow-sm);
+  transition: all 0.2s ease;
+}
+
+.btn-mq-secondary:hover {
+  background: var(--mq-slate-50);
+  color: var(--mq-primary);
+  border-color: var(--mq-primary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--mq-shadow-md);
+}
+
+.btn-mq-teal {
+  background: linear-gradient(135deg, var(--mq-teal) 0%, #0f766e 100%);
+  color: #ffffff;
+  border: none;
+  font-weight: 600;
+  padding: 0.65rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px var(--mq-teal-glow);
+  transition: all 0.2s ease;
+}
+
+.btn-mq-teal:hover {
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px var(--mq-teal-glow);
+}
+
+/* ==========================================================================
+   Cards, Surfaces & Interactive Hover Lifts
+   ========================================================================== */
+.mq-card,
+.doctor-card,
+.clinic-card,
+.feature-step-card {
+  background: var(--mq-card-bg);
+  border: 1px solid var(--mq-card-border);
+  border-radius: 18px;
+  box-shadow: var(--mq-shadow-md);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.28s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.mq-card:hover,
+.doctor-card:hover,
+.clinic-card:hover,
+.feature-step-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--mq-shadow-lg);
+  border-color: rgba(2, 132, 199, 0.35);
+}
+
+/* ==========================================================================
+   Hero Section with Gradient Mesh
+   ========================================================================== */
+.mq-hero {
+  position: relative;
+  background: radial-gradient(circle at 85% 20%, rgba(224, 242, 254, 0.8) 0%, rgba(248, 250, 252, 0) 55%),
+              radial-gradient(circle at 15% 85%, rgba(204, 251, 241, 0.7) 0%, rgba(248, 250, 252, 0) 50%);
+  padding: 5rem 0 4.5rem;
+}
+
+.mq-hero-title {
+  font-size: 3.4rem;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--mq-slate-900);
+  margin-bottom: 1.25rem;
+}
+
+.mq-hero-subtitle {
+  font-size: 1.18rem;
+  color: var(--mq-slate-600);
+  line-height: 1.7;
+  max-width: 580px;
+  margin-bottom: 2rem;
+}
+
+/* Live Queue Card in Hero & Real-Time Tracking */
+.mq-live-queue-card {
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  border-radius: 24px;
+  padding: 2.2rem;
+  box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.4);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.queue-code-display {
+  font-family: var(--font-heading);
+  font-size: 3.75rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #ffffff;
+  text-shadow: 0 0 30px rgba(2, 132, 199, 0.6);
+  line-height: 1;
+}
+
+.queue-ahead-counter {
+  font-family: var(--font-heading);
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #38bdf8;
+  line-height: 1;
+}
+
+.wait-time-counter {
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #34d399;
+  line-height: 1;
+}
+
+/* Floating Pill */
+.floating-hero-pill {
+  position: absolute;
+  background: #ffffff;
+  padding: 0.85rem 1.35rem;
+  border-radius: 9999px;
+  box-shadow: var(--mq-shadow-lg);
+  border: 1px solid var(--mq-slate-200);
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  animation: floatSlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes floatSlow {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-10px); }
+}
+
+/* Pulse animation */
+.pulse-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #34d399;
+  padding: 0.4rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: pulse-ring 1.8s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* ==========================================================================
+   Step Feature Cards ("Qanday Ishlaydi?")
+   ========================================================================== */
+.step-number-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--mq-primary) 0%, var(--mq-teal) 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.35rem;
+  box-shadow: 0 4px 14px var(--mq-primary-glow);
+}
+
+/* ==========================================================================
+   Impact Statistics
+   ========================================================================== */
+.mq-stat-number {
+  font-family: var(--font-heading);
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--mq-slate-900);
+  line-height: 1;
+}
+
+/* Specialty Badges */
+.badge-specialty {
+  background: var(--mq-primary-light);
+  color: var(--mq-primary-hover);
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+
+/* ==========================================================================
+   Empty States & Skeleton Shimmer
+   ========================================================================== */
+.mq-empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: #ffffff;
+  border: 2px dashed var(--mq-slate-300);
+  border-radius: 20px;
+}
+
+.mq-empty-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--mq-primary-light);
+  color: var(--mq-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ==========================================================================
+   AI Assistant Typing Indicator & Speech Pulse
+   ========================================================================== */
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.typing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mq-primary);
+  animation: typing-bounce 1.4s infinite ease-in-out both;
+}
+
+.typing-dot:nth-child(1) { animation-delay: -0.32s; }
+.typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes typing-bounce {
+  0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+.speaking-pulse {
+  animation: speaking-glow 1s infinite alternate;
+}
+
+@keyframes speaking-glow {
+  0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.7); }
+  100% { box-shadow: 0 0 0 12px rgba(2, 132, 199, 0); }
+}
+
+/* ==========================================================================
+   Toast Notification Modern Styling
+   ========================================================================== */
+.mq-toast-box {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 1090;
+  max-width: 380px;
+}
+
+/* ==========================================================================
+   Prefers Reduced Motion (WCAG AA)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .floating-hero-pill,
+  .pulse-dot,
+  .skeleton {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  .mq-hero-title { font-size: 2.5rem; }
+  .queue-code-display { font-size: 3rem; }
+}
+
+@media (max-width: 575.98px) {
+  .mq-hero { padding: 3rem 0 2rem; }
+  .mq-hero-title { font-size: 2rem; }
+  .queue-code-display { font-size: 2.5rem; }
+}

@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mening Navbatlarim Tarixi — MedQueue Tashkent{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h3 class="fw-bold mb-0">Mening Qabullarim va Navbatlarim</h3>
+      <p class="text-muted small mb-0">Barcha faol va o'tgan navbatlaringiz ro'yxati</p>
+    </div>
+    <a href="{% url 'appointments:book' %}" class="btn btn-mq-primary">
+      <i class="bi bi-plus-circle me-1"></i> Yangi Navbat Olish
+    </a>
+  </div>
+
+  <!-- FILTER TABS -->
+  <div class="d-flex gap-2 mb-4 overflow-auto pb-2">
+    <a href="{% url 'appointments:history' %}" class="btn btn-sm {% if not selected_status %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+      Barchasi
+    </a>
+    <a href="{% url 'appointments:history' %}?status=in_queue" class="btn btn-sm {% if selected_status == 'in_queue' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+      Navbatda kutayotganlar
+    </a>
+    <a href="{% url 'appointments:history' %}?status=completed" class="btn btn-sm {% if selected_status == 'completed' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+      Tugallanganlar
+    </a>
+    <a href="{% url 'appointments:history' %}?status=cancelled" class="btn btn-sm {% if selected_status == 'cancelled' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+      Bekor qilinganlar
+    </a>
+  </div>
+
+  <div class="row g-4">
+    {% for appt in appointments %}
+      <div class="col-md-6 col-lg-4">
+        <div class="mq-card h-100 p-4 d-flex flex-column">
+          
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              {% if appt.ticket %}
+                <span class="badge bg-dark fs-6 font-monospace">{{ appt.ticket.ticket_code }}</span>
+              {% else %}
+                <span class="badge bg-secondary">Rejali</span>
+              {% endif %}
+            </div>
+            <div>
+              {% if appt.status == 'in_queue' or appt.status == 'called' %}
+                <span class="badge-status-called">Faol Navbat</span>
+              {% elif appt.status == 'completed' %}
+                <span class="badge bg-success">Tugallandi</span>
+              {% elif appt.status == 'cancelled' %}
+                <span class="badge bg-danger">Bekor qilingan</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ appt.get_status_display }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="{{ appt.doctor.avatar_url }}" class="rounded-circle object-fit-cover" style="width: 50px; height: 50px;" alt="">
+            <div>
+              <h5 class="fw-bold mb-0">{{ appt.doctor.full_name }}</h5>
+              <div class="small text-muted">{{ appt.doctor.get_primary_specialty }}</div>
+            </div>
+          </div>
+
+          <div class="list-group list-group-flush small mb-3">
+            <div class="list-group-item px-0 py-1 d-flex justify-content-between">
+              <span class="text-muted">Klinika:</span>
+              <span class="fw-semibold">{{ appt.clinic.name }}</span>
+            </div>
+            <div class="list-group-item px-0 py-1 d-flex justify-content-between">
+              <span class="text-muted">Xona:</span>
+              <span class="fw-bold text-primary">{{ appt.doctor.room_number }}</span>
+            </div>
+            <div class="list-group-item px-0 py-1 d-flex justify-content-between">
+              <span class="text-muted">Sana:</span>
+              <span>{{ appt.appointment_date|date:"d.m.Y" }}</span>
+            </div>
+            {% if appt.chief_complaint %}
+              <div class="list-group-item px-0 py-1">
+                <span class="text-muted d-block">Shikoyat:</span>
+                <span class="text-secondary">{{ appt.chief_complaint|truncatechars:60 }}</span>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex gap-2 mt-auto pt-3 border-top">
+            {% if appt.ticket and appt.status in 'in_queue called in_progress' %}
+              <a href="{% url 'appointments:queue_track' appt.ticket.ticket_code %}" class="btn btn-warning btn-sm flex-fill fw-bold">
+                <i class="bi bi-broadcast me-1"></i> Jonli Kuzatish
+              </a>
+            {% elif appt.status == 'completed' %}
+              <a href="{% url 'medical_records:list' %}" class="btn btn-outline-success btn-sm flex-fill">
+                <i class="bi bi-file-medical me-1"></i> Xulosani Ko'rish
+              </a>
+            {% else %}
+              <a href="{% url 'appointments:book_doctor' appt.doctor.id %}" class="btn btn-outline-primary btn-sm flex-fill">
+                Qayta yozilish
+              </a>
+            {% endif %}
+
+            {% if appt.status in 'in_queue waiting' %}
+              <form action="{% url 'appointments:cancel' appt.id %}" method="post" onsubmit="return confirm('Navbatni bekor qilishni tasdiqlaysizmi?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm" title="Bekor qilish">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-center py-5 text-muted">
+        <i class="bi bi-ticket-detailed fs-1 d-block mb-3 text-secondary"></i>
+        <h5>Navbatlar tarixi topilmadi</h5>
+        <p class="small">Siz hali birorta ham shifokor qabuliga navbat olmagansiz.</p>
+        <a href="{% url 'appointments:book' %}" class="btn btn-mq-primary mt-2">
+          Hozir navbat olish
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

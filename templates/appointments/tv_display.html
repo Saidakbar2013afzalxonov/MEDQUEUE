@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedQueue TV — Kutish Zali Monitori</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  
+  <style>
+    body {
+      background: #060911;
+      color: #f8fafc;
+      overflow: hidden;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="tv-waiting-room d-flex flex-column justify-content-between p-4 p-md-5">
+
+  <!-- TV TOP BAR -->
+  <div class="d-flex justify-content-between align-items-center pb-4 border-bottom border-secondary border-opacity-25">
+    <div class="d-flex align-items-center gap-3">
+      <div class="mq-brand-icon bg-primary" style="width: 50px; height: 50px; font-size: 1.6rem;">
+        <i class="bi bi-activity"></i>
+      </div>
+      <div>
+        <h3 class="fw-bold mb-0 text-white font-heading">{{ clinic.name|default:"Toshkent Tibbiyot Markazi" }}</h3>
+        <p class="text-info mb-0 small">{{ doctor.get_primary_specialty }} • {{ doctor.full_name }} ({{ doctor.room_number }})</p>
+      </div>
+    </div>
+
+    <div class="text-end">
+      <div id="tvLiveClock" class="fs-2 fw-bold font-monospace text-warning">--:--:--</div>
+      <div class="text-white-50 small">{{ today|date:"l, d F Y" }}</div>
+    </div>
+  </div>
+
+  <!-- MAIN MONITOR DISPLAY -->
+  <div class="row g-5 my-auto align-items-stretch">
+    
+    <!-- LEFT: CURRENT CALLING TICKET (HUGE BOX) -->
+    <div class="col-lg-7">
+      <div class="tv-current-calling-box h-100 d-flex flex-column justify-content-center">
+        <div class="text-white-50 text-uppercase tracking-wider fs-5 mb-2">
+          <i class="bi bi-broadcast text-warning me-2 animate-pulse"></i> HOZIR QABULDA / XONAGA KIRING
+        </div>
+        
+        <div id="tvActiveTicketCode" class="tv-current-ticket-code text-white my-3">
+          {{ current_ticket.ticket_code|default:"NAVAT KUTILMOQDA" }}
+        </div>
+
+        <div class="mt-3">
+          <h2 class="text-white fw-bold mb-1">{{ doctor.room_number }}</h2>
+          <p class="text-white-50 fs-5 mb-0">{{ doctor.full_name }} — {{ doctor.get_primary_specialty }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: UPCOMING TICKETS IN QUEUE -->
+    <div class="col-lg-5">
+      <div class="tv-next-list-card h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-white border-opacity-10">
+          <h4 class="fw-bold text-white mb-0"><i class="bi bi-people-fill text-info me-2"></i> KEYINGI TALONLAR</h4>
+          <span class="badge bg-primary fs-6">Kutish zalida</span>
+        </div>
+
+        <div id="tvNextTicketsList" class="d-flex flex-column gap-3 flex-grow-1 justify-content-center">
+          {% for next_t in next_tickets %}
+            <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-white border-opacity-10 d-flex justify-content-between align-items-center">
+              <div class="fs-3 fw-bold font-monospace text-info">{{ next_t.ticket_code }}</div>
+              <div class="text-white-50">{{ next_t.appointment.patient.display_name|truncatechars:18 }}</div>
+              <span class="badge bg-secondary">{{ forloop.counter }}-navbat</span>
+            </div>
+          {% empty %}
+            <div class="text-center py-5 text-white-50">
+              <i class="bi bi-check-all fs-1 d-block mb-2 text-success"></i>
+              <h5>Navbatda boshqa bemor yo'q</h5>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TV FOOTER TICKER -->
+  <div class="pt-4 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center text-white-50 small">
+    <div class="d-flex align-items-center gap-2">
+      <span class="pulse-dot"></span>
+      <span>MedQueue Tashkent Jonli Monitor Tizimi</span>
+    </div>
+    <div>
+      Iltimos, navbatingiz chaqirilganda shifokor xonasiga kiring.
+    </div>
+  </div>
+
+  <!-- Audio Chime Scripts -->
+  <script src="{% static 'js/queue-sync.js' %}"></script>
+  <script>
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('tvLiveClock').innerText = now.toTimeString().split(' ')[0];
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    let lastKnownTicket = '{{ current_ticket.ticket_code|default:"" }}';
+
+    // Real-time polling for TV mode
+    async function pollTvQueue() {
+      try {
+        const res = await fetch('/api/v1/doctor/queue-list/{{ doctor.id }}/');
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        if (data.success && data.tickets) {
+          const active = data.tickets.find(t => t.status === 'called' || t.status === 'in_consultation');
+          const waiting = data.tickets.filter(t => t.status === 'waiting').slice(0, 6);
+
+          const activeEl = document.getElementById('tvActiveTicketCode');
+          if (active) {
+            if (activeEl) activeEl.innerText = active.ticket_code;
+            if (lastKnownTicket !== active.ticket_code) {
+              lastKnownTicket = active.ticket_code;
+              mqAudio.playChime();
+              mqAudio.speakCall(active.ticket_code, '{{ doctor.room_number }}');
+            }
+          } else {
+            if (activeEl) activeEl.innerText = 'NAVAT KUTILMOQDA';
+          }
+
+          // Render next tickets
+          const listEl = document.getElementById('tvNextTicketsList');
+          if (listEl) {
+            if (waiting.length === 0) {
+              listEl.innerHTML = `
+                <div class="text-center py-5 text-white-50">
+                  <i class="bi bi-check-all fs-1 d-block mb-2 text-success"></i>
+                  <h5>Navbatda boshqa bemor yo'q</h5>
+                </div>
+              `;
+            } else {
+              listEl.innerHTML = waiting.map((t, idx) => `
+                <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-white border-opacity-10 d-flex justify-content-between align-items-center animate-fade">
+                  <div class="fs-3 fw-bold font-monospace text-info">${t.ticket_code}</div>
+                  <div class="text-white-50">${t.patient_name || 'Bemor'}</div>
+                  <span class="badge bg-secondary">${idx + 1}-navbat</span>
+                </div>
+              `).join('');
+            }
+          }
+        }
+      } catch (err) {
+        console.error('TV poll error:', err);
+      }
+    }
+
+    setInterval(pollTvQueue, 3000);
+  </script>
+</body>
+</html>

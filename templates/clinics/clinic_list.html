@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Toshkent Klinikalari Katalogi — MedQueue Tashkent{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-0">Toshkent Shahrining Barcha Klinikalari</h2>
+      <p class="text-muted small mb-0">Jami {{ total_clinics }} ta tibbiyot markazi topildi</p>
+    </div>
+  </div>
+
+  <!-- SEARCH & FILTER BAR -->
+  <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
+    <form method="get">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold text-muted">Klinika nomi yoki xizmat</label>
+          <input type="text" name="q" value="{{ query }}" class="form-control bg-light border-0" placeholder="Akfa Medline, Shox Med...">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold text-muted">Tuman bo'yicha</label>
+          <select name="district" class="form-select bg-light border-0">
+            <option value="">Barcha tumanlar</option>
+            {% for val, name in districts %}
+              <option value="{{ val }}" {% if selected_district == val %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold text-muted">Yo'nalish</label>
+          <select name="specialty" class="form-select bg-light border-0">
+            <option value="">Barcha yo'nalishlar</option>
+            {% for spec in specialties %}
+              <option value="{{ spec.id }}" {% if selected_specialty == spec.id|stringformat:"i" %}selected{% endif %}>{{ spec.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 mt-auto">
+          <button type="submit" class="btn btn-mq-primary w-100 py-2">
+            <i class="bi bi-funnel me-1"></i> Filtrlash
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- CLINICS GRID -->
+  <div class="row g-4">
+    {% for clinic in clinics %}
+      <div class="col-md-6 col-lg-4">
+        <div class="mq-card h-100 d-flex flex-column">
+          <div class="position-relative" style="height: 200px; overflow: hidden;">
+            <img src="{{ clinic.photo }}" class="w-100 h-100 object-fit-cover" alt="{{ clinic.name }}">
+            <div class="position-absolute top-0 end-0 p-3">
+              <span class="badge bg-white text-dark shadow fw-bold">
+                <i class="bi bi-star-fill text-warning me-1"></i> {{ clinic.rating }} ({{ clinic.reviews_count }})
+              </span>
+            </div>
+            {% if clinic.is_24_7 %}
+              <div class="position-absolute bottom-0 start-0 p-3">
+                <span class="badge bg-danger shadow"><i class="bi bi-clock-history me-1"></i> 24/7 Shoshilinch</span>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <h5 class="fw-bold mb-1"><a href="{% url 'clinics:detail' clinic.slug %}" class="text-decoration-none text-dark">{{ clinic.name }}</a></h5>
+            <p class="text-muted small mb-2"><i class="bi bi-geo-alt me-1 text-danger"></i> {{ clinic.district }}, {{ clinic.address|truncatechars:40 }}</p>
+            <p class="text-secondary small flex-grow-1">{{ clinic.description|truncatechars:90 }}</p>
+
+            <div class="d-flex gap-2 pt-3 border-top mt-auto">
+              <a href="{% url 'clinics:detail' clinic.slug %}" class="btn btn-sm btn-outline-secondary flex-fill">
+                Batafsil ma'lumot
+              </a>
+              <a href="{% url 'appointments:book' %}?clinic={{ clinic.id }}" class="btn btn-sm btn-mq-primary flex-fill">
+                <i class="bi bi-ticket-perforated me-1"></i> Navbat
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-center py-5 text-muted">
+        <i class="bi bi-search fs-1 d-block mb-2"></i>
+        <h5>Klinikalar topilmadi</h5>
+        <p class="small">Qidiruv parametrlarini o'zgartirib qayta urinib ko'ring.</p>
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

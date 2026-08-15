@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+  {% if is_create %}Yangi Shifokor Yaratish{% else %}Shifokorni Tahrirlash — {{ doctor.full_name }}{% endif %} — MedQueue Admin
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <a href="{% url 'dashboard:admin_doctors_list' %}" class="btn btn-outline-secondary btn-sm mb-2">
+            <i class="bi bi-arrow-left me-1"></i> Shifokorlar ro'yxatiga qaytish
+          </a>
+          <h2 class="fw-bold mb-0">
+            {% if is_create %}Yangi Shifokor Qo'shish va Akkaunt Ochish{% else %}Shifokor Ma'lumotlarini Tahrirlash{% endif %}
+          </h2>
+          <p class="text-muted small mb-0">
+            {% if is_create %}Tizim avtomatik ravishda unikal login va xavfsiz parol yaratadi{% else %}Shifokor kabineti va navbat sozlamalari{% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="mq-card p-4 p-md-5 bg-white shadow-sm">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          
+          {% if is_create %}
+            <div class="alert alert-info border-0 rounded-4 d-flex align-items-center gap-3 mb-4">
+              <i class="bi bi-magic fs-3 text-primary"></i>
+              <div class="small">
+                <strong>Avtomatik hisob yaratish:</strong> Shifokor uchun kuchli xavfsiz parol (`secrets` moduli orqali) va unikal login tizim tomonidan generatsiya qilinadi. Saqlangach, ma'lumotlar ekranda bir martalik ko'rsatiladi.
+              </div>
+            </div>
+
+            <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">1. Shaxsiy va Aloqa Ma'lumotlari</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                {{ form.first_name|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.last_name|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.phone_number|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.username|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.email|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.avatar|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.gender|as_crispy_field }}
+              </div>
+            </div>
+
+            <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">2. Klinika va Qabul Sozlamalari</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                {{ form.clinic|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.title|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.room_number|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.queue_prefix|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.consultation_fee|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.avg_consultation_time|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.experience_years|as_crispy_field }}
+              </div>
+              <div class="col-12">
+                {{ form.specialties|as_crispy_field }}
+              </div>
+              <div class="col-12">
+                {{ form.bio|as_crispy_field }}
+              </div>
+            </div>
+          {% else %}
+            <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">1. Shaxsiy Ma'lumotlar</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                {{ form.first_name|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.last_name|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.phone_number|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.email|as_crispy_field }}
+              </div>
+              <div class="col-12">
+                {{ form.avatar|as_crispy_field }}
+              </div>
+            </div>
+
+            <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">2. Klinika va Navbat Parametrlari</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                {{ form.clinic|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.title|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.room_number|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.queue_prefix|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.consultation_fee|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.avg_consultation_time|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.experience_years|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.current_status|as_crispy_field }}
+              </div>
+              <div class="col-12">
+                {{ form.specialties|as_crispy_field }}
+              </div>
+              <div class="col-12">
+                {{ form.is_active_today|as_crispy_field }}
+              </div>
+              <div class="col-12">
+                {{ form.bio|as_crispy_field }}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+            <a href="{% url 'dashboard:admin_doctors_list' %}" class="btn btn-outline-secondary">Bekor qilish</a>
+            <button type="submit" class="btn btn-mq-primary px-5 fw-bold shadow">
+              <i class="bi bi-check2-circle me-1"></i> Saqlash va Hisob Yaratish
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

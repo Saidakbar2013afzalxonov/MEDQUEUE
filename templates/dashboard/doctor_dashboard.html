@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shifokor Paneli — Dr. {{ doctor.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <!-- DOCTOR HEADER & STATUS BAR -->
+  <div class="mq-card p-4 mb-4 bg-white shadow-sm">
+    <div class="row align-items-center g-3">
+      <div class="col-md-6 d-flex align-items-center gap-3">
+        <img src="{{ doctor.avatar_url }}" class="rounded-4 object-fit-cover shadow-sm" style="width: 70px; height: 70px;" alt="{{ doctor.full_name }}">
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <h4 class="fw-bold mb-0">{{ doctor.full_name }}</h4>
+            <span class="badge bg-primary-subtle text-primary">{{ doctor.room_number }}</span>
+          </div>
+          <p class="text-muted small mb-0">{{ doctor.get_primary_specialty }} • {{ doctor.clinic.name }}</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 d-flex justify-content-md-end align-items-center gap-3">
+        <!-- Status Switcher -->
+        <div class="btn-group" role="group" aria-label="Doctor Status">
+          <button type="button" class="btn btn-sm {% if doctor.current_status == 'available' %}btn-success{% else %}btn-outline-secondary{% endif %}" onclick="docQueue.toggleStatus('available')">
+            <i class="bi bi-check-circle-fill me-1"></i> Qabulda
+          </button>
+          <button type="button" class="btn btn-sm {% if doctor.current_status == 'break' %}btn-warning text-dark{% else %}btn-outline-secondary{% endif %}" onclick="docQueue.toggleStatus('break')">
+            <i class="bi bi-cup-hot-fill me-1"></i> Tanaffus
+          </button>
+          <button type="button" class="btn btn-sm {% if doctor.current_status == 'off' %}btn-danger{% else %}btn-outline-secondary{% endif %}" onclick="docQueue.toggleStatus('off')">
+            <i class="bi bi-power me-1"></i> Tugadi
+          </button>
+        </div>
+
+        <a href="{% url 'appointments:tv_display_doctor' doctor.id %}" target="_blank" class="btn btn-outline-dark btn-sm">
+          <i class="bi bi-tv me-1"></i> TV Monitor
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI METRICS ROW -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="mq-stat-card border-start border-4 border-primary">
+        <div class="text-muted small text-uppercase fw-semibold">Bugungi Jami</div>
+        <div class="mq-stat-number text-primary">{{ total_today }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="mq-stat-card border-start border-4 border-warning">
+        <div class="text-muted small text-uppercase fw-semibold">Navbatda Kutmoqda</div>
+        <div id="waitingQueueBadge" class="mq-stat-number text-warning">{{ waiting_count }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="mq-stat-card border-start border-4 border-success">
+        <div class="text-muted small text-uppercase fw-semibold">Qabul Qilingan</div>
+        <div class="mq-stat-number text-success">{{ completed_count }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="mq-stat-card border-start border-4 border-info">
+        <div class="text-muted small text-uppercase fw-semibold">O'rtacha Vaqt</div>
+        <div class="mq-stat-number text-info">{{ doctor.avg_consultation_time }} <span class="fs-6 fw-normal text-muted">daq</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MASTER CALL ACTION BAR -->
+  <div class="bg-dark text-white p-4 rounded-4 shadow-lg mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3" style="background: linear-gradient(135deg, #0b132b 0%, #1e293b 100%) !important;">
+    <div>
+      <h5 class="fw-bold mb-1 text-white">Navbat Boshqaruvi</h5>
+      <p class="text-white-50 small mb-0">Tugmani bosganda keyingi bemor chaqiriladi va bemor ekranida avtomatik yangilanadi.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button id="btnNextPatient" class="btn btn-primary btn-lg px-4 py-3 fw-bold shadow-lg" onclick="docQueue.callNextPatient()">
+        <i class="bi bi-arrow-right-circle-fill me-2 fs-5"></i> KEYINGI BEMOR (NEXT PATIENT)
+      </button>
+    </div>
+  </div>
+
+  <!-- ACTIVE PATIENT CONTAINER -->
+  <div id="activePatientCardContainer">
+    {% if current_ticket %}
+      <div class="mq-card border-primary p-4 shadow-lg mb-4 bg-white position-relative">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge bg-primary fs-6 px-3 py-2">
+            <i class="bi bi-person-check-fill me-1"></i> HOZIR QABULDA
+          </span>
+          <span class="text-muted small"><i class="bi bi-clock me-1"></i> Chaqirildi: {{ current_ticket.called_at|date:"H:i:s" }}</span>
+        </div>
+
+        <div class="row align-items-center g-3">
+          <div class="col-md-7">
+            <div class="d-flex align-items-center gap-3">
+              <div class="queue-code-display text-primary" style="font-size: 2.75rem;">{{ current_ticket.ticket_code }}</div>
+              <div>
+                <h4 class="mb-0 fw-bold">{{ current_ticket.appointment.patient.display_name }}</h4>
+                <p class="text-muted mb-0 small">
+                  <i class="bi bi-telephone me-1"></i> {{ current_ticket.appointment.patient.phone_number|default:"Tel ko'rsatilmagan" }} | 
+                  <span>Qon guruhi: <b>{{ current_ticket.appointment.patient.blood_group|default:"Noma'lum" }}</b></span>
+                </p>
+                <p class="text-secondary small mb-0 mt-1">Shikoyat: "{{ current_ticket.appointment.chief_complaint|default:"Rejali ko'rik" }}"</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-5 text-md-end">
+            <button class="btn btn-success btn-lg px-4 me-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#consultationModal">
+              <i class="bi bi-check2-circle me-1"></i> Qabulni tugatish
+            </button>
+            <button class="btn btn-outline-warning btn-sm" onclick="docQueue.skipPatient({{ current_ticket.id }})">
+              <i class="bi bi-skip-forward me-1"></i> O'tkazish
+            </button>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- TODAY'S QUEUE TABLE -->
+  <div class="mq-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Bugungi Navbat Ro'yxati ({{ today|date:"d.m.Y" }})</h5>
+      <span class="badge bg-secondary">{{ total_today }} ta talon</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-mq align-middle">
+        <thead>
+          <tr>
+            <th>Talon</th>
+            <th>Bemor</th>
+            <th>Telefon</th>
+            <th>Shikoyat</th>
+            <th>Ustuvorlik</th>
+            <th>Holat</th>
+            <th>Amallar</th>
+          </tr>
+        </thead>
+        <tbody id="doctorQueueTableBody">
+          {% for t in today_tickets %}
+            <tr class="{% if t.status == 'called' or t.status == 'in_consultation' %}table-primary fw-semibold{% endif %}">
+              <td>
+                <span class="badge bg-dark fs-6 font-monospace">{{ t.ticket_code }}</span>
+              </td>
+              <td>
+                <div class="fw-bold">{{ t.appointment.patient.display_name }}</div>
+                <div class="small text-muted">{{ t.appointment.patient.get_gender_display }}</div>
+              </td>
+              <td>{{ t.appointment.patient.phone_number|default:"-" }}</td>
+              <td><span class="small text-muted">{{ t.appointment.chief_complaint|default:"Umumiy ko'rik"|truncatechars:30 }}</span></td>
+              <td>
+                {% if t.priority == 'emergency' %}
+                  <span class="badge bg-danger">Favqulodda</span>
+                {% elif t.priority == 'priority' %}
+                  <span class="badge bg-warning text-dark">Imtiyozli</span>
+                {% else %}
+                  <span class="badge bg-light text-dark border">Oddiy</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if t.status == 'waiting' %}
+                  <span class="badge bg-info text-dark">Kutmoqda</span>
+                {% elif t.status == 'called' or t.status == 'in_consultation' %}
+                  <span class="badge-status-called">Qabulda</span>
+                {% elif t.status == 'completed' %}
+                  <span class="badge bg-success">Tugallandi</span>
+                {% elif t.status == 'skipped' %}
+                  <span class="badge bg-warning text-dark">O'tkazildi</span>
+                {% else %}
+                  <span class="badge bg-secondary">{{ t.get_status_display }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if t.status == 'waiting' %}
+                  <button class="btn btn-sm btn-outline-primary" onclick="docQueue.callNextPatient()">
+                    <i class="bi bi-telephone-outbound me-1"></i> Chaqirish
+                  </button>
+                {% elif t.status == 'called' or t.status == 'in_consultation' %}
+                  <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#consultationModal">
+                    <i class="bi bi-check-lg"></i> Yakunlash
+                  </button>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="text-center py-4 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                Bugun uchun hali navbat talonlari olinmagan.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- CONSULTATION & MEDICAL NOTES MODAL -->
+<div class="modal fade" id="consultationModal" tabindex="-1" aria-labelledby="consultationModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold" id="consultationModalLabel"><i class="bi bi-file-earmark-medical me-2"></i> Qabul Xulosasi va Retsept Yozish</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form id="consultForm">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Tashxis (Diagnoz) *</label>
+            <input type="text" id="consultDiagnosis" class="form-control" placeholder="Masalan: Gipertoniya I daraja, yurak ishemik kasalligi..." required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Davolash rejasi</label>
+            <textarea id="consultTreatment" class="form-control" rows="2" placeholder="Tavsiya etilgan muolajalar va parhez..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Dori-darmon retsepti</label>
+            <textarea id="consultPrescription" class="form-control" rows="2" placeholder="Masalan: Kardiomagnil 75mg 1 tab kechqurun, Enalapril 5mg 1 tab ertalab..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Shifokor eslatmalari va keyingi ko'rik</label>
+            <textarea id="consultNotes" class="form-control" rows="2" placeholder="Qo'shimcha tavsiyalar..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+        <button type="button" class="btn btn-success px-4 fw-bold" onclick="docQueue.completeConsultation({{ current_ticket.id|default:0 }})">
+          <i class="bi bi-check-circle-fill me-1"></i> Saqlash va Qabulni Tugatish
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const docQueue = new DoctorQueueManager({{ doctor.id }});
+</script>
+{% endblock %}

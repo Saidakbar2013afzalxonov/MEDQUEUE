@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shifokorlarni Boshqarish — MedQueue Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <a href="{% url 'dashboard:admin' %}" class="btn btn-outline-secondary btn-sm mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Admin Boshqaruv Paneliga qaytish
+      </a>
+      <h2 class="fw-bold mb-0">Shifokorlar Boshqaruvi va Akkauntlar</h2>
+      <p class="text-muted small mb-0">Yangi shifokor yaratish, avtomatik login/parol berish va navbatni sozlash</p>
+    </div>
+    <div>
+      <a href="{% url 'dashboard:admin_doctor_add' %}" class="btn btn-mq-primary px-4 py-2 fw-bold shadow">
+        <i class="bi bi-person-plus-fill me-1"></i> Yangi Shifokor Qo'shish
+      </a>
+    </div>
+  </div>
+
+  <!-- ONE-TIME GENERATED CREDENTIALS BANNER -->
+  {% if credentials_banner %}
+    <div class="card border-0 shadow-lg rounded-4 mb-4 overflow-hidden border-start border-4 border-success bg-white">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 fw-bold fs-6">
+                <i class="bi bi-shield-check me-1"></i> Bir Martalik Kirish Ma'lumotlari
+              </span>
+              <span class="text-muted small">Faqat hozir ko'rsatiladi</span>
+            </div>
+            <h4 class="fw-bold mb-1 text-dark">{{ credentials_banner.name }}</h4>
+            <div class="text-muted small mb-3">
+              <i class="bi bi-hospital me-1 text-primary"></i> {{ credentials_banner.clinic }} • <i class="bi bi-door-closed me-1"></i> {{ credentials_banner.room }}
+            </div>
+          </div>
+          <div>
+            <button id="btnCopyDoctorCredentials" class="btn btn-dark fw-bold px-3 py-2 shadow-sm" onclick="copyDoctorCredentials()">
+              <i class="bi bi-clipboard-check me-1"></i> Login & Parolni Nusxalash
+            </button>
+          </div>
+        </div>
+
+        <div class="row g-3 bg-light p-3 rounded-3 border">
+          <div class="col-md-6">
+            <div class="small text-muted text-uppercase fw-semibold mb-1">Login (Foydalanuvchi nomi)</div>
+            <div class="font-monospace fs-5 fw-bold text-primary select-all" id="credUsername">{{ credentials_banner.username }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="small text-muted text-uppercase fw-semibold mb-1">Vaqtinchalik Xavfsiz Parol</div>
+            <div class="font-monospace fs-5 fw-bold text-danger select-all" id="credPassword">{{ credentials_banner.password }}</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 mt-3 text-muted small">
+          <i class="bi bi-info-circle-fill text-warning"></i>
+          <span>Shifokor ushbu login va parol bilan birinchi marta kirganda, tizim avtomatik ravishda parolni yangi shaxsiy parolga almashtirishni talab qiladi.</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function copyDoctorCredentials() {
+        const username = document.getElementById('credUsername').innerText.trim();
+        const password = document.getElementById('credPassword').innerText.trim();
+        const doctorName = "{{ credentials_banner.name }}";
+        const clinicName = "{{ credentials_banner.clinic }}";
+        const room = "{{ credentials_banner.room }}";
+
+        const text = `🏥 MedQueue Tashkent — Shifokor Kirish Ma'lumotlari\n\nShifokor: ${doctorName}\nKlinika: ${clinicName} (${room})\nKirish manzili: ${window.location.origin}/accounts/login/\n\n🔑 Login: ${username}\n🔒 Parol: ${password}\n\n*Eslatma: Birinchi marta tizimga kirganingizda yangi shaxsiy parolingizni o'rnatishingiz so'raladi.`;
+
+        navigator.clipboard.writeText(text).then(() => {
+          const btn = document.getElementById('btnCopyDoctorCredentials');
+          const oldHtml = btn.innerHTML;
+          btn.innerHTML = '<i class="bi bi-check2-all me-1"></i> Nusxalandi!';
+          btn.classList.remove('btn-dark');
+          btn.classList.add('btn-success');
+          setTimeout(() => {
+            btn.innerHTML = oldHtml;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-dark');
+          }, 3000);
+        }).catch(err => {
+          prompt("Quyidagi ma'lumotlarni nusxalab oling:", text);
+        });
+      }
+    </script>
+  {% endif %}
+
+  <!-- DOCTORS MANAGEMENT TABLE -->
+  <div class="mq-card p-4 bg-white shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-mq align-middle">
+        <thead>
+          <tr>
+            <th>Shifokor & Login</th>
+            <th>Klinika & Xona</th>
+            <th>Mutaxassislik</th>
+            <th>Qabul Narxi</th>
+            <th>Holati</th>
+            <th>Amallar</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doc in doctors %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <img src="{{ doc.avatar_url }}" class="rounded-circle object-fit-cover shadow-sm" style="width: 48px; height: 48px;" alt="">
+                  <div>
+                    <div class="fw-bold fs-6">{{ doc.full_name }}</div>
+                    <div class="small text-muted font-monospace">
+                      <i class="bi bi-person-badge text-primary me-1"></i> Login: <b>{{ doc.user.username }}</b>
+                    </div>
+                    <div class="small text-muted" style="font-size: 0.75rem;">
+                      Tel: {{ doc.user.phone_number|default:"-" }}
+                      {% if doc.user.must_change_password %}
+                        <span class="badge bg-warning-subtle text-warning border ms-1">Parol o'zgartirilmadi</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="fw-semibold text-dark">{{ doc.clinic.name }}</div>
+                <div class="small text-muted"><i class="bi bi-door-closed me-1"></i> {{ doc.room_number }} (Prefiks: {{ doc.queue_prefix }})</div>
+              </td>
+              <td>
+                <span class="badge-specialty">{{ doc.get_primary_specialty }}</span>
+                <div class="small text-muted mt-1">{{ doc.title|truncatechars:25 }}</div>
+              </td>
+              <td>
+                <span class="fw-bold text-success">{{ doc.consultation_fee|default:150000 }} so'm</span>
+                <div class="small text-muted">~{{ doc.avg_consultation_time }} daqiqa</div>
+              </td>
+              <td>
+                {% if doc.is_active_today %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                    <i class="bi bi-check-circle-fill me-1"></i> Faol
+                  </span>
+                {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">
+                    <i class="bi bi-pause-circle me-1"></i> To'xtatilgan
+                  </span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-1">
+                  <!-- Edit Button -->
+                  <a href="{% url 'dashboard:admin_doctor_edit' doc.id %}" class="btn btn-sm btn-outline-primary" title="Tahrirlash">
+                    <i class="bi bi-pencil-square"></i>
+                  </a>
+
+                  <!-- Reset Password Button -->
+                  <a href="{% url 'dashboard:admin_doctor_reset_password' doc.id %}" class="btn btn-sm btn-outline-warning" title="Parolni o'zgartirish">
+                    <i class="bi bi-key-fill"></i>
+                  </a>
+
+                  <!-- Toggle Active Status -->
+                  <form action="{% url 'dashboard:admin_doctor_toggle_status' doc.id %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Holatni almashtirish">
+                      <i class="bi bi-power"></i>
+                    </button>
+                  </form>
+
+                  <!-- Delete Doctor -->
+                  <form action="{% url 'dashboard:admin_doctor_delete' doc.id %}" method="post" class="d-inline" onsubmit="return confirm('Rostdan ham ushbu shifokor va uning akkauntini o\'chirmoqchimisiz?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="O'chirish">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-5 text-muted">
+                <i class="bi bi-person-x fs-1 d-block mb-2"></i>
+                Hozircha shifokorlar mavjud emas.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Raqamli Tibbiy Tarix — MedQueue Tashkent{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h3 class="fw-bold mb-0">Raqamli Tibbiy Tarix va Kartalar</h3>
+      <p class="text-muted small mb-0">Barcha tashxislar, qabul xulosalari va retseptlar arxivi</p>
+    </div>
+    <a href="{% url 'medical_records:lab_list' %}" class="btn btn-outline-primary">
+      <i class="bi bi-droplet-half me-1"></i> Laboratoriya tahlillarini ko'rish
+    </a>
+  </div>
+
+  <div class="row g-4">
+    {% for record in records %}
+      <div class="col-md-6 col-lg-4">
+        <div class="mq-card h-100 p-4 d-flex flex-column">
+          
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-primary-subtle text-primary">{{ record.created_at|date:"d.m.Y" }}</span>
+            <span class="small text-muted"><i class="bi bi-hospital me-1"></i> {{ record.doctor.clinic.name|truncatechars:18 }}</span>
+          </div>
+
+          <h5 class="fw-bold text-primary mb-2">{{ record.diagnosis }}</h5>
+
+          <div class="small text-muted mb-2">
+            <i class="bi bi-person-badge me-1"></i> Shifokor: <b>{{ record.doctor.full_name }}</b>
+          </div>
+
+          <p class="small text-secondary flex-grow-1 mb-3">
+            <b>Shikoyat:</b> {{ record.symptoms|truncatechars:70 }}<br>
+            <b>Davolash:</b> {{ record.treatment_plan|truncatechars:65 }}
+          </p>
+
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+            <span class="small text-muted"><i class="bi bi-capsule me-1 text-danger"></i> {{ record.prescriptions.count }} ta dori</span>
+            <a href="{% url 'medical_records:detail' record.id %}" class="btn btn-sm btn-outline-primary">
+              Batafsil ko'rish <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-center py-5 text-muted">
+        <i class="bi bi-folder-x fs-1 d-block mb-2"></i>
+        <h5>Tibbiy kartalar topilmadi</h5>
+        <p class="small">Shifokor ko'rigidan so'ng tashxis va retseptlar shu yerda paydo bo'ladi.</p>
+      </div>
+    {% endfor %}
+  <!-- AI CONSULTATIONS SECTION -->
+  {% if ai_logs %}
+    <div class="mt-5 pt-4 border-top">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">
+          <i class="bi bi-robot text-primary me-2"></i> AI Simptom Tahlillari Tarixi
+        </h4>
+        <a href="{% url 'medical_records:ai_assistant' %}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-plus-circle me-1"></i> Yangi Tahlil O'tkazish
+        </a>
+      </div>
+
+      <div class="row g-3">
+        {% for ai in ai_logs %}
+          <div class="col-md-6">
+            <div class="p-3 rounded-4 border bg-white shadow-sm">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-primary-subtle text-primary fw-bold">{{ ai.predicted_specialty }}</span>
+                <span class="small text-muted">{{ ai.created_at|date:"d.m.Y H:i" }}</span>
+              </div>
+              <p class="small text-dark mb-2"><b>Shikoyat:</b> {{ ai.symptoms }}</p>
+              <div class="p-2 bg-light rounded-3 small text-secondary">
+                {{ ai.general_advice }}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

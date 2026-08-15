@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Laboratoriya Tahlillari Natijalari — MedQueue Tashkent{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h3 class="fw-bold mb-0">Laboratoriya va Diagnostika Tahlillari</h3>
+      <p class="text-muted small mb-0">Tahlil natijalari, xulosalar va parametrlar</p>
+    </div>
+    <a href="{% url 'medical_records:list' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-file-earmark-medical me-1"></i> Tibbiy Yozuvlar
+    </a>
+  </div>
+
+  <div class="row g-4">
+    {% for lab in labs %}
+      <div class="col-md-6 col-lg-4">
+        <div class="mq-card h-100 p-4 d-flex flex-column">
+          
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <span class="badge bg-primary-subtle text-primary">{{ lab.category }}</span>
+            {% if lab.status == 'ready' %}
+              <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Tayyor</span>
+            {% elif lab.status == 'urgent' %}
+              <span class="badge bg-danger"><i class="bi bi-exclamation-triangle me-1"></i> Shoshilinch</span>
+            {% else %}
+              <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i> Jarayonda</span>
+            {% endif %}
+          </div>
+
+          <h5 class="fw-bold text-dark mb-2">{{ lab.test_name }}</h5>
+          <p class="text-muted small mb-3"><i class="bi bi-hospital me-1"></i> {{ lab.clinic.name }} • {{ lab.test_date|date:"d.m.Y" }}</p>
+
+          <div class="p-3 rounded-3 bg-light small mb-3 flex-grow-1">
+            <span class="text-muted d-block mb-1">Xulosa:</span>
+            <span class="text-secondary">{{ lab.result_summary|truncatechars:85 }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+            <span class="small text-muted"><i class="bi bi-person-check me-1"></i> {{ lab.lab_technician }}</span>
+            <a href="{% url 'medical_records:lab_detail' lab.id %}" class="btn btn-sm btn-outline-primary">
+              Ko'rish <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-center py-5 text-muted">
+        <i class="bi bi-droplet-half fs-1 d-block mb-2 text-secondary"></i>
+        <h5>Tahlillar topilmadi</h5>
+        <p class="small">Laboratoriyada topshirilgan tahlillar natijalari shu yerda ko'rinadi.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
